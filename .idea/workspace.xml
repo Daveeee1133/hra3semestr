@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="e6060489-1d09-4eb1-8e08-f905d5e5a16f" name="Changes" comment="zkouska" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;slanekjakub-dev&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Daveeee1133/hra3semestr.git&quot;,
+    &quot;accountId&quot;: &quot;6cc53bb5-c2a5-453c-8c71-06513a3c8d82&quot;
+  }
+}</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.047973914837454" />
+      <entry key="MS500" value="2.4812261147412356" />
+      <entry key="S2" value="4.101479007246528" />
+      <entry key="S5" value="4.6111883920244" />
+      <entry key="S10" value="4.8003135909710615" />
+      <entry key="S30" value="4.934011140201741" />
+      <entry key="S60" value="5.098565348915312" />
+      <entry key="M2" value="6.146869260251269" />
+      <entry key="M5" value="9.483591629606554" />
+      <entry key="M10" value="12.235673477123914" />
+      <entry key="M15" value="13.53359132584847" />
+      <entry key="M30" value="15.099334088600997" />
+      <entry key="H1" value="16.002889042465306" />
+      <entry key="H2" value="16.489062480885046" />
+      <entry key="H4" value="16.741344677321905" />
+      <entry key="D1" value="16.956440221617996" />
+      <entry key="W1" value="16.993766034648786" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9712859128570749" />
+      <entry key="MS500" value="2.443784766313662" />
+      <entry key="S2" value="4.085689262900586" />
+      <entry key="S5" value="4.604052901761894" />
+      <entry key="S10" value="4.796593299199234" />
+      <entry key="S30" value="4.932733218976965" />
+      <entry key="S60" value="5.097831179499881" />
+      <entry key="M2" value="6.146128920587565" />
+      <entry key="M5" value="9.482801038516483" />
+      <entry key="M10" value="12.235070675455804" />
+      <entry key="M15" value="13.533123788705888" />
+      <entry key="M30" value="15.099060573279178" />
+      <entry key="H1" value="16.00274078745841" />
+      <entry key="H2" value="16.488985256327613" />
+      <entry key="H4" value="16.741305260988135" />
+      <entry key="D1" value="16.95643353792928" />
+      <entry key="W1" value="16.993765077002028" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MyO8KPG8bL1QSsNBSfEGZP9gm5" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "git-widget-placeholder": "Jakub",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="e6060489-1d09-4eb1-8e08-f905d5e5a16f" name="Changes" comment="" />
+      <created>1796319179742</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796319179742</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="User">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="*" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="user">
+                    <value>
+                      <list>
+                        <option value="*" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="konflikt" />
+    <MESSAGE value="jmena" />
+    <MESSAGE value="zkouska" />
+    <option name="LAST_COMMIT_MESSAGE" value="zkouska" />
+  </component>
+</project>
