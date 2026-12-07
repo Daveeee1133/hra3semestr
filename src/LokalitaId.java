@@ -4,8 +4,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
-import java.util.stream.Collectors;
+import java.util.regex.Pattern;
 
 public enum LokalitaId {
     MISTNOST_315("mistnost", "mistnost 315"),
@@ -15,6 +16,7 @@ public enum LokalitaId {
     VRATNICE("vratnice", "VRATNICE"),
     MIMOBUDOVU("mimobudovu", "MIMOBUDOVU");
 
+    private static final Pattern DIAKRITIKA = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
     private final String prikazovyNazev;
     private final String zobrazovanyNazev;
 
@@ -27,10 +29,10 @@ public enum LokalitaId {
     public String getZobrazovanyNazev() { return zobrazovanyNazev; }
 
     public static LokalitaId zTextu(String text) {
-        String cisty = odstranDiakritiku(text.trim().toLowerCase());
+        String cisty = odstranDiakritiku(text.trim().toLowerCase(Locale.ROOT));
         return Arrays.stream(values())
                 .filter(l -> l.prikazovyNazev.equals(cisty)
-                        || odstranDiakritiku(l.zobrazovanyNazev.toLowerCase()).equals(cisty))
+                        || odstranDiakritiku(l.zobrazovanyNazev.toLowerCase(Locale.ROOT)).equals(cisty))
                 .findFirst()
                 .orElse(null);
     }
@@ -41,18 +43,19 @@ public enum LokalitaId {
                 .filter(radek -> !radek.isBlank())
                 .map(LokalitaId::zTextu)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public static void ulozDoSouboru(Path soubor, List<LokalitaId> lokality) throws IOException {
         List<String> radky = lokality.stream()
                 .map(LokalitaId::getZobrazovanyNazev)
-                .collect(Collectors.toList());
+                .toList();
         Files.write(soubor, radky, StandardCharsets.UTF_8);
     }
 
     public static String odstranDiakritiku(String s) {
         return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+                .transform(DIAKRITIKA::matcher)
+                .replaceAll("");
     }
 }
