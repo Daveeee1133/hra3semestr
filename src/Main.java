@@ -22,7 +22,7 @@ public class Main {
         Scanner vstup = new Scanner(System.in);
         while (!hra.isUkoncena()) {
             System.out.print("> ");
-            if (!vstup.hasNextLine()) {   // vstup skončil (např. Ctrl+D), hru ukončíme
+            if (!vstup.hasNextLine()) {
                 break;
             }
             String odpoved = hra.zpracujPrikaz(vstup.nextLine());
