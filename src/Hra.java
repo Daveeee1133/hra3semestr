@@ -1,6 +1,12 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -9,6 +15,8 @@ import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 public class Hra {
+    private static final Path SLOZKA_ULOZENI = Path.of("ulozene");
+
     private final List<PostavaId> postavyVeHre;
     private final Postavy postavy = new Postavy();
     private final List<PredmetId> inventar = new ArrayList<>();
@@ -43,11 +51,13 @@ public class Hra {
             case "pouzi" -> pouzij(argument);
             case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), inventar);
             case "dej" -> daruj(argument);
+            case "uloz" -> uloz(argument);
+            case "nahraj" -> nahraj(argument);
             case "inventar" -> inventar.isEmpty() ? "Nemáš u sebe nic." : nazvyPredmetu(inventar);
             case "pomoc" -> """
                     jdi <lokalita>, prozkoumej [věc], vezmi <předmět>, poloz <předmět>
                     pouzi <předmět> <cíl>, hovor <postava>, dej <předmět> <postava>
-                    inventar, pomoc, konec""";
+                    inventar, uloz <název>, nahraj <název>, pomoc, konec""";
             case "konec" -> {
                 ukoncena = true;
                 yield "Konec hry.";
@@ -182,6 +192,97 @@ public class Hra {
             return "Použití: daj <předmět> <postava>";
         }
         return postavy.daruj(lokalita, najdiPostavu(casti[1]), najdiPredmet(casti[0]), inventar);
+    }
+
+    private String uloz(String nazev) {
+        if (!nazev.matches("[a-z0-9_-]+")) {
+            return "Použití: uloz <název> (jen písmena bez diakritiky, číslice, - a _)";
+        }
+        try {
+            ulozDoSouboru(SLOZKA_ULOZENI.resolve(nazev + ".txt"));
+            return "Hra uložena jako " + nazev + ".";
+        } catch (IOException e) {
+            return "Hru se nepodařilo uložit: " + e.getMessage();
+        }
+    }
+
+    private String nahraj(String nazev) {
+        Path soubor = SLOZKA_ULOZENI.resolve(nazev + ".txt");
+        if (!nazev.matches("[a-z0-9_-]+") || !Files.exists(soubor)) {
+            return "Uložená hra neexistuje.";
+        }
+        try {
+            nactiZeSouboru(soubor);
+            return "Hra načtena." + System.lineSeparator() + popisLokality();
+        } catch (IOException | IllegalArgumentException e) {
+            return "Uloženou hru se nepodařilo načíst.";
+        }
+    }
+
+    // ukládá se jen to, co se během hraní mění; enumy se zapisují jejich jménem (např. MISTNOST_315)
+    public void ulozDoSouboru(Path soubor) throws IOException {
+        if (soubor.getParent() != null) {
+            Files.createDirectories(soubor.getParent());
+        }
+        List<String> radky = List.of(
+                "lokalita=" + lokalita.name(),
+                "inventar=" + inventar.stream().map(Enum::name).collect(Collectors.joining(",")),
+                "umisteni=" + umisteniPredmetu.entrySet().stream()
+                        .map(e -> e.getKey().name() + ":" + e.getValue().name())
+                        .collect(Collectors.joining(",")),
+                "odemcene=" + odemcenePruchody.stream().map(Enum::name).collect(Collectors.joining(",")),
+                "adamDostalEnergetak=" + postavy.isAdamDostalEnergetak());
+        Files.write(soubor, radky, StandardCharsets.UTF_8);
+    }
+
+    // nejdřív se celý soubor přečte do pomocných proměnných; hra se změní až když je všechno v pořádku
+    public void nactiZeSouboru(Path soubor) throws IOException {
+        Map<String, String> hodnoty = new HashMap<>();
+        for (String radek : Files.readAllLines(soubor, StandardCharsets.UTF_8)) {
+            String[] casti = radek.split("=", 2);
+            if (casti.length == 2) {
+                hodnoty.put(casti[0].strip(), casti[1].strip());
+            }
+        }
+        if (!hodnoty.containsKey("lokalita") || !hodnoty.containsKey("adamDostalEnergetak")) {
+            throw new IllegalArgumentException("V uložené hře chybí údaje.");
+        }
+
+        LokalitaId novaLokalita = LokalitaId.valueOf(hodnoty.get("lokalita"));
+        List<PredmetId> novyInventar = rozdelSeznam(hodnoty.get("inventar")).stream()
+                .map(PredmetId::valueOf)
+                .toList();
+        Map<PredmetId, LokalitaId> noveUmisteni = new EnumMap<>(PredmetId.class);
+        for (String dvojice : rozdelSeznam(hodnoty.get("umisteni"))) {
+            String[] casti = dvojice.split(":", 2);
+            if (casti.length != 2) {
+                throw new IllegalArgumentException("Špatné umístění předmětu: " + dvojice);
+            }
+            noveUmisteni.put(PredmetId.valueOf(casti[0]), LokalitaId.valueOf(casti[1]));
+        }
+        List<PruchodId> noveOdemcene = rozdelSeznam(hodnoty.get("odemcene")).stream()
+                .map(PruchodId::valueOf)
+                .toList();
+        boolean adamDostalEnergetak = Boolean.parseBoolean(hodnoty.get("adamDostalEnergetak"));
+
+        lokalita = novaLokalita;
+        inventar.clear();
+        inventar.addAll(novyInventar);
+        umisteniPredmetu.clear();
+        umisteniPredmetu.putAll(noveUmisteni);
+        odemcenePruchody.clear();
+        odemcenePruchody.addAll(noveOdemcene);
+        postavy.obnovStav(adamDostalEnergetak);
+    }
+
+    private static List<String> rozdelSeznam(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(text.split(","))
+                .map(String::strip)
+                .filter(polozka -> !polozka.isEmpty())
+                .toList();
     }
 
     private PostavaId najdiPostavu(String jmeno) {
