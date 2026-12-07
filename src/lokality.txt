@@ -5,3 +5,10 @@ chodba
 neexistujici mistnost
 vrátnice
 mimobudovu
+adam
+HraTest.java: celá výherní cesta (klíč → dveře → Adam → karta → turniket → výhra), dále zamčené dveře, turniket bez karty, „Tomu nerozumím“, vezmi a poloz, prázdný inventář a konec.
+PostavyTest.java: mluv před výměnou a po ní, dej se špatným předmětem („Tohle nechci.“) a vrátná s kartou a bez ní.
+
+jakub
+Odstranit duplicity: místo vlastních VYCHODY a popisů použít LokalitaId.getSousedi() a getPopis() a pro dveře a turniket PruchodId.
+Smazat pokusné soubory: src/uprava.java, pokus, src/pokus a vystup.txt.

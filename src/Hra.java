@@ -42,19 +42,19 @@ public class Hra {
         String argument = slova.length == 2 ? slova[1] : "";
 
         return switch (slova[0]) {
-            case "chod" -> prejdi(argument);
-            case "preskumaj" -> prozkoumej(argument);
+            case "jdi" -> prejdi(argument);
+            case "prozkoumej" -> prozkoumej(argument);
             case "vezmi" -> vezmi(argument);
             case "poloz" -> poloz(argument);
             case "pouzi" -> pouzij(argument);
             case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), inventar);
-            case "daj" -> daruj(argument);
+            case "dej" -> daruj(argument);
             case "inventar" -> inventar.isEmpty() ? "Nemáš u sebe nic." : nazvyPredmetu(inventar);
             case "pomoc" -> """
-                    chod <lokalita>, preskumaj [věc], vezmi <předmět>, poloz <předmět>
-                    pouzi <předmět> <cíl>, hovor <postava>, daj <předmět> <postava>
-                    inventar, pomoc, koniec""";
-            case "koniec" -> {
+                    jdi <lokalita>, prozkoumej [věc], vezmi <předmět>, poloz <předmět>
+                    pouzi <předmět> <cíl>, hovor <postava>, dej <předmět> <postava>
+                    inventar, pomoc, konec""";
+            case "konec" -> {
                 ukoncena = true;
                 yield "Konec hry.";
             }
@@ -102,15 +102,15 @@ public class Hra {
 
     private String prejdi(String nazev) {
         LokalitaId cil = switch (nazev) {
-            case "izba", "pokoj", "pokoj 315" -> LokalitaId.MISTNOST_315;
-            case "kupelna" -> LokalitaId.KOUPELNA;
+            case "pokoj", "pokoj 315" -> LokalitaId.MISTNOST_315;
+            case "koupelna" -> LokalitaId.KOUPELNA;
             case "pokoj 314" -> LokalitaId.MISTNOST_314;
-            case "vratnica" -> LokalitaId.VRATNICE;
-            case "von", "ven", "venku" -> LokalitaId.MIMOBUDOVU;
+            case "vratnice" -> LokalitaId.VRATNICE;
+            case "ven", "venku" -> LokalitaId.MIMOBUDOVU;
             default -> LokalitaId.zTextu(nazev);
         };
         if (cil == null || !VYCHODY.get(lokalita).contains(cil)) {
-            return "Tam se odsud nedostaneš.";
+            return "Odsud se tam nedostaneš.";
         }
         if (lokalita == LokalitaId.MISTNOST_315 && cil == LokalitaId.CHODBA && !dvereOdemceny) {
             return "Dveře jsou zamčené.";
@@ -209,7 +209,7 @@ public class Hra {
     }
 
     private static PredmetId najdiPredmet(String nazev) {
-        return nazev.equals("kluc") ? PredmetId.KLIC : PredmetId.zTextu(nazev);
+        return nazev.equals("klic") ? PredmetId.KLIC : PredmetId.zTextu(nazev);
     }
 
     private static String nazvyPredmetu(List<PredmetId> predmety) {
