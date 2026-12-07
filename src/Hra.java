@@ -1,27 +1,21 @@
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 public class Hra {
-    private static final Map<LokalitaId, List<LokalitaId>> VYCHODY = Map.of(
-            LokalitaId.MISTNOST_315, List.of(LokalitaId.KOUPELNA, LokalitaId.CHODBA),
-            LokalitaId.KOUPELNA, List.of(LokalitaId.MISTNOST_315),
-            LokalitaId.CHODBA, List.of(LokalitaId.MISTNOST_315, LokalitaId.MISTNOST_314, LokalitaId.VRATNICE),
-            LokalitaId.MISTNOST_314, List.of(LokalitaId.CHODBA),
-            LokalitaId.VRATNICE, List.of(LokalitaId.CHODBA, LokalitaId.MIMOBUDOVU),
-            LokalitaId.MIMOBUDOVU, List.of());
-
     private final List<PostavaId> postavyVeHre;
     private final Postavy postavy = new Postavy();
     private final List<PredmetId> inventar = new ArrayList<>();
     private final Map<PredmetId, LokalitaId> umisteniPredmetu = new EnumMap<>(PredmetId.class);
+    private final Set<PruchodId> odemcenePruchody = EnumSet.noneOf(PruchodId.class);
 
     private LokalitaId lokalita = LokalitaId.MISTNOST_315;
-    private boolean dvereOdemceny;
     private boolean ukoncena;
 
     public Hra(List<PostavaId> postavyVeHre) {
@@ -65,14 +59,7 @@ public class Hra {
     public String popisLokality() {
         StringJoiner vypis = new StringJoiner(System.lineSeparator());
         vypis.add(nazevLokality(lokalita).toUpperCase(Locale.ROOT));
-        vypis.add(switch (lokalita) {
-            case MISTNOST_315 -> "Tvůj pokoj. Nezastlaná postel, stůl a dveře na chodbu.";
-            case KOUPELNA -> "Malá koupelna se sprchou a zrcadlem.";
-            case CHODBA -> "Chodba ve 3. patře. Na konci jsou schody dolů k vrátnici.";
-            case MISTNOST_314 -> "Zatemněný pokoj, na stole krabice od pizzy.";
-            case VRATNICE -> "Hala v přízemí. Za okénkem sedí vrátná, u východu je turniket.";
-            case MIMOBUDOVU -> "Jsi před kolejí.";
-        });
+        vypis.add(lokalita.getPopis());
         List<PredmetId> predmety = umisteniPredmetu.keySet().stream()
                 .filter(p -> umisteniPredmetu.get(p) == lokalita)
                 .toList();
@@ -86,8 +73,9 @@ public class Hra {
         if (!jmena.isEmpty()) {
             vypis.add("Postavy: " + jmena);
         }
-        if (!VYCHODY.get(lokalita).isEmpty()) {
-            String vychody = VYCHODY.get(lokalita).stream()
+        List<LokalitaId> sousedi = lokalita.getSousedi();
+        if (!sousedi.isEmpty()) {
+            String vychody = sousedi.stream()
                     .map(p -> switch (p) {
                         case MISTNOST_315 -> "pokoj";
                         case MISTNOST_314 -> "314";
@@ -109,14 +97,12 @@ public class Hra {
             case "ven", "venku" -> LokalitaId.MIMOBUDOVU;
             default -> LokalitaId.zTextu(nazev);
         };
-        if (cil == null || !VYCHODY.get(lokalita).contains(cil)) {
+        if (cil == null || !lokalita.jeSousedem(cil)) {
             return "Odsud se tam nedostaneš.";
         }
-        if (lokalita == LokalitaId.MISTNOST_315 && cil == LokalitaId.CHODBA && !dvereOdemceny) {
-            return "Dveře jsou zamčené.";
-        }
-        if (cil == LokalitaId.MIMOBUDOVU && !inventar.contains(PredmetId.KOLEJNI_KARTA)) {
-            return "Bez kolejní karty tě turniket nepustí.";
+        PruchodId pruchod = PruchodId.najdi(lokalita, cil);
+        if (pruchod != null && !pruchod.muzeProjit(odemcenePruchody.contains(pruchod), inventar)) {
+            return pruchod.getTextPriNesplneni();
         }
         lokalita = cil;
         if (cil == LokalitaId.MIMOBUDOVU) {
@@ -130,9 +116,13 @@ public class Hra {
         if (nazev.isEmpty()) {
             return popisLokality();
         }
-        if (jeObjektVLokalite(nazev)) {
-            return nazev.equals("turniket") ? "Turniket reaguje na kolejní kartu."
-                    : dvereOdemceny ? "Dveře na chodbu jsou odemčené." : "Dveře na chodbu jsou zamčené.";
+        PruchodId pruchod = najdiObjektVLokalite(nazev);
+        if (pruchod == PruchodId.TURNIKET) {
+            return "Turniket reaguje na kolejní kartu.";
+        }
+        if (pruchod == PruchodId.DVERE) {
+            return odemcenePruchody.contains(pruchod)
+                    ? "Dveře na chodbu jsou odemčené." : "Dveře na chodbu jsou zamčené.";
         }
         PredmetId predmet = najdiPredmet(nazev);
         if (predmet == null || (!inventar.contains(predmet) && umisteniPredmetu.get(predmet) != lokalita)) {
@@ -146,7 +136,7 @@ public class Hra {
     }
 
     private String vezmi(String nazev) {
-        if (jeObjektVLokalite(nazev)) {
+        if (najdiObjektVLokalite(nazev) != null) {
             return "To si nevezmeš.";
         }
         PredmetId predmet = najdiPredmet(nazev);
@@ -176,13 +166,13 @@ public class Hra {
         if (predmet == null || !inventar.contains(predmet)) {
             return "Nic takového u sebe nemáš.";
         }
-        if (predmet != PredmetId.KLIC || !casti[1].equals("dvere") || lokalita != LokalitaId.MISTNOST_315) {
+        PruchodId pruchod = najdiObjektVLokalite(casti[1]);
+        if (pruchod == null || !pruchod.isZamceny() || pruchod.getPotrebnyPredmet() != predmet) {
             return "To nejde.";
         }
-        if (dvereOdemceny) {
+        if (!odemcenePruchody.add(pruchod)) {
             return "Dveře už jsou odemčené.";
         }
-        dvereOdemceny = true;
         return "Odemkl jsi dveře.";
     }
 
@@ -199,9 +189,9 @@ public class Hra {
         return postava != null && postavyVeHre.contains(postava) ? postava : null;
     }
 
-    private boolean jeObjektVLokalite(String nazev) {
-        return (lokalita == LokalitaId.MISTNOST_315 && nazev.equals("dvere"))
-                || (lokalita == LokalitaId.VRATNICE && nazev.equals("turniket"));
+    private PruchodId najdiObjektVLokalite(String nazev) {
+        PruchodId pruchod = PruchodId.zTextu(nazev);
+        return pruchod != null && pruchod.getOdkud() == lokalita ? pruchod : null;
     }
 
     private static String[] rozdelPredmetACil(String argument) {
