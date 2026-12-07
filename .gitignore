@@ -30,6 +30,5 @@ bin/
 .DS_Store
 
 target/
-.idea/compiler.xml
-.idea/misc.xml
-.idea/vcs.xml
+.idea/
+*.iml
