@@ -4,3 +4,4 @@ chodba
 
 neexistujici mistnost
 vrátnice
+mimobudovu
