@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
 public enum PredmetId {
     KLIC("klic", "Klíč", "Koupelna", "pouzij klic dvere v pokoji 315 odemkne dvere na chodbu", false, true),
     ENERGETAK("energetak", "Energeťák", "Pokoj 315", "dej energetak adam, Adam za něj dá kolejní kartu", true, true),
-    KOLEJNI_KARTA("kolejni karta", "Kolejní karta", "Od Adama", "Když ji hráč má v inventáři, turniket ho pustí ven", false, true);
+    KOLEJNI_KARTA("kolejni karta", "Kolejní karta", "Od Adama", "Když ji hráč má v inventáři, turniket ho pustí ven", false, true),
+    ABSINT("absint", "Absint", "Pokoj 314", "vypij absint a ukonči hru druhým (špatným) koncem", false, false);
 
     private final String prikazovyNazev;
     private final String zobrazovanyNazev;
