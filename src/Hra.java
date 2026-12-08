@@ -183,7 +183,7 @@ public class Hra {
         if (!odemcenePruchody.add(pruchod)) {
             return "Dveře už jsou odemčené.";
         }
-        return "Odemkl jsi dveře.";
+        return "Odemkl jsi dveře, můžes jít na chodbu.";
     }
 
     private String daruj(String argument) {
@@ -291,8 +291,17 @@ public class Hra {
     }
 
     private PruchodId najdiObjektVLokalite(String nazev) {
-        PruchodId pruchod = PruchodId.zTextu(nazev);
-        return pruchod != null && pruchod.getOdkud() == lokalita ? pruchod : null;
+        String cisty = switch (nazev) {
+            case "dvere na chodbu", "chodba", "pokoj", "pokoj 315" -> "dvere";
+            default -> nazev;
+        };
+        PruchodId pruchod = PruchodId.zTextu(cisty);
+        if (pruchod == null) {
+            return null;
+        }
+        boolean jeULokality = pruchod.getOdkud() == lokalita
+                || (pruchod == PruchodId.DVERE && lokalita == LokalitaId.CHODBA);
+        return jeULokality ? pruchod : null;
     }
 
     private static String[] rozdelPredmetACil(String argument) {
