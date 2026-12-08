@@ -24,7 +24,7 @@ public class Main {
                 ÚTĚK Z KOLEJE
 
                 Budík už dávno dozvonil. Probudíš se na koleji v pokoji 315.
-                Za hodinu ti ve škole začíná zkouška, jenže spolubydlící tě omylem zamkl.
+                Za hodinu ti ve škole začíná zkouška, jenže spolubydlící tě omylem zamkl. Jdi raději spát dál.
 
                 Pro seznam příkazů napiš pomoc.
                 """);
