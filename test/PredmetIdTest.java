@@ -15,7 +15,7 @@ class PredmetIdTest {
 
     @Test
     void testGetteryAValues() {
-        assertEquals(3, PredmetId.values().length);
+        assertEquals(4, PredmetId.values().length);
 
         PredmetId klic = PredmetId.KLIC;
         assertEquals("klic", klic.getPrikazovyNazev());

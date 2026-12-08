@@ -30,6 +30,7 @@ public class Hra {
         this.postavyVeHre = List.copyOf(postavyVeHre);
         umisteniPredmetu.put(PredmetId.KLIC, LokalitaId.KOUPELNA);
         umisteniPredmetu.put(PredmetId.ENERGETAK, LokalitaId.MISTNOST_315);
+        umisteniPredmetu.put(PredmetId.ABSINT, LokalitaId.CHODBA);
     }
 
     public boolean isUkoncena() { return ukoncena; }
@@ -51,13 +52,14 @@ public class Hra {
             case "pouzi" -> pouzij(argument);
             case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), inventar);
             case "dej" -> daruj(argument);
+            case "vypij" -> vypij(argument);
             case "uloz" -> uloz(argument);
             case "nahraj" -> nahraj(argument);
             case "inventar" -> inventar.isEmpty() ? "Nemáš u sebe nic." : nazvyPredmetu(inventar);
             case "pomoc" -> """
                     jdi <lokalita>, prozkoumej [věc], vezmi <předmět>, poloz <předmět>
                     pouzi <předmět> <cíl>, hovor <postava>, dej <předmět> <postava>
-                    inventar, uloz <název>, nahraj <název>, pomoc, konec""";
+                    vypij <předmět>, inventar, uloz <název>, nahraj <název>, pomoc, konec""";
             case "konec" -> {
                 ukoncena = true;
                 yield "Konec hry.";
@@ -142,6 +144,7 @@ public class Hra {
             case KLIC -> "Klíč od dveří pokoje 315.";
             case ENERGETAK -> "Plechovka energetického nápoje. Adam ji chce za kolejní kartu.";
             case KOLEJNI_KARTA -> "Kolejní karta k turniketu na vrátnici.";
+            case ABSINT -> "Lahev zeleného absintu. Silný, 70 %.";
         };
     }
 
@@ -184,6 +187,21 @@ public class Hra {
             return "Dveře už jsou odemčené.";
         }
         return "Odemkl jsi dveře, můžes jít na chodbu.";
+    }
+
+    private String vypij(String nazev) {
+        PredmetId predmet = najdiPredmet(nazev);
+        if (predmet == null || !inventar.contains(predmet)) {
+            return "Nic takového u sebe nemáš.";
+        }
+        if (predmet != PredmetId.ABSINT) {
+            return "Tohle radši nepij, ještě se bude hodit.";
+        }
+        ukoncena = true;
+        return """
+                Odšroubuješ lahev a vypiješ absint na ex.
+                Pokoj se začne houpat a před očima ti tančí zelená víla.
+                Na zkoušku se už nedostaneš, usneš na podlaze. KONEC (špatný konec).""";
     }
 
     private String daruj(String argument) {

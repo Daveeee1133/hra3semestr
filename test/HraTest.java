@@ -159,4 +159,23 @@ class HraTest {
         assertTrue(hra.isUkoncena());
         assertEquals("", hra.zpracujPrikaz("pomoc"));
     }
+    @Test
+    void testDruhyKonecAbsint() {
+        hra.zpracujPrikaz("jdi koupelna");
+        hra.zpracujPrikaz("vezmi klic");
+        hra.zpracujPrikaz("jdi pokoj");
+        hra.zpracujPrikaz("pouzi klic dvere");
+        hra.zpracujPrikaz("jdi chodba");
+        assertTrue(hra.zpracujPrikaz("jdi 314").contains("Předměty: absint"));
+
+        assertEquals("Nic takového u sebe nemáš.", hra.zpracujPrikaz("vypij absint"));
+        assertEquals("Sebral jsi absint.", hra.zpracujPrikaz("vezmi absint"));
+
+        assertEquals("Tohle radši nepij, ještě se bude hodit.", hra.zpracujPrikaz("vypij klic"));
+        assertFalse(hra.isUkoncena());
+
+        String konec = hra.zpracujPrikaz("vypij absint");
+        assertTrue(konec.contains("KONEC"));
+        assertTrue(hra.isUkoncena());
+    }
 }
