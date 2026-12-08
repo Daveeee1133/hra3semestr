@@ -40,7 +40,7 @@ class HraTest {
 
         // Dojití do koupelny pro klíč
         assertTrue(hra.zpracujPrikaz("jdi koupelna").contains("KOUPELNA"));
-        assertEquals("To si nevezmeš.", hra.zpracujPrikaz("vezmi dvere")); // dveře tu nejsou -> Nic takového tu není
+        assertEquals("Nic takového tu není.", hra.zpracujPrikaz("vezmi dvere"));
         assertEquals("Sebral jsi klíč.", hra.zpracujPrikaz("vezmi klic"));
         assertEquals("klíč", hra.zpracujPrikaz("inventar"));
 
@@ -97,11 +97,11 @@ class HraTest {
         assertTrue(pokoj314.contains("Postavy: Adam"));
 
         // 4. Promluvit s Adamem a dát mu energeťák
-        assertEquals(PostavaId.ADAM.getZakladniReplika(), hra.zpracujPrikaz("hovor adam"));
+        assertEquals("Adam: „" + PostavaId.ADAM.getZakladniReplika() + "“", hra.zpracujPrikaz("hovor adam"));
         assertEquals("Použití: daj <předmět> <postava>", hra.zpracujPrikaz("dej energetak"));
 
         String vysledekDarovani = hra.zpracujPrikaz("dej energetak adam");
-        assertTrue(vysledekDarovani.contains(PostavaId.ADAM.getDruhaReplika()));
+        assertEquals("Adam si vzal energeťák. Dostal jsi kolejní kartu.", vysledekDarovani);
         assertTrue(hra.zpracujPrikaz("inventar").contains("kolejní karta"));
 
         // 5. Dojít na vrátnici
@@ -131,7 +131,7 @@ class HraTest {
         hra.zpracujPrikaz("jdi chodba");
         hra.zpracujPrikaz("jdi vratnice");
 
-        assertEquals(PostavaId.VRATNA.getZakladniReplika(), hra.zpracujPrikaz("hovor vratnicka"));
+        assertEquals("Vrátná: „" + PostavaId.VRATNA.getZakladniReplika() + "“", hra.zpracujPrikaz("hovor vratnicka"));
         assertEquals("Bez kolejní karty tě turniket nepustí.", hra.zpracujPrikaz("jdi ven"));
         assertFalse(hra.isUkoncena());
     }
