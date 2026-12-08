@@ -48,7 +48,7 @@ class HraTest {
         hra.zpracujPrikaz("jdi pokoj");
         assertEquals("Použití: pouzi <předmět> <cíl>", hra.zpracujPrikaz("pouzi klic"));
         assertEquals("To nejde.", hra.zpracujPrikaz("pouzi klic okno"));
-        assertEquals("Odemkl jsi dveře.", hra.zpracujPrikaz("pouzi klic dvere"));
+        assertEquals("Odemkl jsi dveře, můžes jít na chodbu.", hra.zpracujPrikaz("pouzi klic dvere"));
         assertEquals("Dveře už jsou odemčené.", hra.zpracujPrikaz("pouzi klic dvere"));
         assertEquals("Dveře na chodbu jsou odemčené.", hra.zpracujPrikaz("prozkoumej dvere"));
 
@@ -88,7 +88,7 @@ class HraTest {
         hra.zpracujPrikaz("jdi koupelna");
         assertEquals("Sebral jsi klíč.", hra.zpracujPrikaz("vezmi klic"));
         hra.zpracujPrikaz("jdi pokoj");
-        assertEquals("Odemkl jsi dveře.", hra.zpracujPrikaz("pouzi klic dvere"));
+        assertEquals("Odemkl jsi dveře, můžes jít na chodbu.", hra.zpracujPrikaz("pouzi klic dvere"));
 
         // 3. Jít na chodbu a do pokoje 314 za Adamem
         hra.zpracujPrikaz("jdi chodba");
