@@ -56,7 +56,7 @@ class PostavaIdTest {
         assertNull(PostavaId.zTextu(""));
         assertNull(PostavaId.zTextu("   "));
         assertNull(PostavaId.zTextu("vratna_neexistujici"));
-        assertNull(PostavaId.zTextu("vrátnička")); // zobrazovanyNazev je "Vrátná", ne "Vrátnička"
+        assertEquals(PostavaId.VRATNA, PostavaId.zTextu("vrátnička"));
     }
 
     @Test
