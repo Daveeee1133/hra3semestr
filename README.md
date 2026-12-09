@@ -30,6 +30,9 @@ Příkaz	Popis
 `konec`	ukončí hru
 Příkazy fungují s diakritikou i bez ní.
 
+<img width="977" height="570" alt="image" src="https://github.com/user-attachments/assets/1ef0b021-d5b9-49d9-9efc-ac3b68e29ecc" />
+
+
 Autoři
 •	Jakub Slánek
 •	Adam Souček
