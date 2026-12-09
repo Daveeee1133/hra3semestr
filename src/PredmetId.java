@@ -12,7 +12,11 @@ public enum PredmetId {
     KLIC("klic", "Klíč", "Koupelna", "pouzij klic dvere v pokoji 315 odemkne dvere na chodbu", false, true),
     ENERGETAK("energetak", "Energeťák", "Pokoj 315", "dej energetak adam, Adam za něj dá kolejní kartu", true, true),
     KOLEJNI_KARTA("kolejni karta", "Kolejní karta", "Od Adama", "Když ji hráč má v inventáři, turniket ho pustí ven", false, true),
-    ABSINT("absint", "Absint", "Pokoj 314", "vypij absint a ukonči hru druhým (špatným) koncem", false, false);
+    ABSINT("absint", "Absint", "Pokoj 314", "vypij absint a ukonči hru druhým (špatným) koncem", false, false),
+    PIZZA("pizza", "Kousek pizzy", "Pokoj 314", "snez pizza", true, false),
+    LAHEV("lahev", "Láhev", "Pokoj 315", "vypij lahev nebo pouzi lahev kytka", false, false),
+    KYTKA("kytka", "Kytka", "Chodba", "pouzi lahev kytka", false, false),
+    BATOH("batoh", "Batoh", "Pokoj 315", "vezmi batoh", false, false);
 
     private final String prikazovyNazev;
     private final String zobrazovanyNazev;
@@ -38,7 +42,13 @@ public enum PredmetId {
     public boolean isPotrebny() { return potrebny; }
 
     public static PredmetId zTextu(String text) {
-        String cisty = odstranDiakritiku(text.trim().toLowerCase());
+        String normalizovany = odstranDiakritiku(text.trim().toLowerCase());
+        String cisty = switch (normalizovany) {
+            case "pizzu", "kus pizzy" -> "pizza";
+            case "flaska", "flasku", "lahev vody", "flaska vody" -> "lahev";
+            case "kytku", "kvetina", "rostlina" -> "kytka";
+            default -> normalizovany;
+        };
         return Arrays.stream(values())
                 .filter(p -> p.prikazovyNazev.equals(cisty)
                         || odstranDiakritiku(p.zobrazovanyNazev.toLowerCase()).equals(cisty))
