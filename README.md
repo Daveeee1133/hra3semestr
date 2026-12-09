@@ -8,7 +8,7 @@ Postup ke hře:
 3.	S kolejní kartou projdeš na vrátnici turniketem ven – výhra.
 Lokality: pokoj 315, koupelna, chodba, pokoj 314, vrátnice, venku
 Postavy: Adam, Vrátná
-Předměty: klíč, energeťák, kolejní karta
+Předměty: klíč, energeťák, kolejní karta, absint, kousek pizzy, láhev vody, kytka a batoh
 Příkazy
 Příkaz	Popis
 `jdi <lokalita>`	přesun do sousední lokality (např. `jdi koupelna`, `jdi ven`)
@@ -16,6 +16,9 @@ Příkaz	Popis
 `vezmi <předmět>`	sebere předmět z lokality
 `poloz <předmět>`	položí předmět z inventáře
 `pouzi <předmět> <cíl>`	použije předmět (např. `pouzi klic dvere`)
+`pouzi <předmět> <cíl>`	použije předmět, např. `pouzi klic dvere` nebo `pouzi lahev kytka`
+`snez <předmět>`	sní předmět, např. `snez pizza`
+`vypij <předmět>`	vypije nápoj, např. `vypij lahev`
 `hovor <postava>`	promluví s postavou (např. `hovor adam`)
 `dej <předmět> <postava>`	dá postavě předmět (např. `dej energetak adam`)
 `inventar`	vypíše, co máš u sebe

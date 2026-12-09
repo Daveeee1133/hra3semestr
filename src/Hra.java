@@ -207,7 +207,7 @@ public class Hra {
         if (!odemcenePruchody.add(pruchod)) {
             return "Dveře už jsou odemčené.";
         }
-        return "Odemkl jsi dveře, můžes jít na chodbu.";
+        return "Odemkl jsi dveře, můžeš jít na chodbu.";
     }
 
     private String snez(String nazev) {
