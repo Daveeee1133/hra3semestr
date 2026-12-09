@@ -30,7 +30,14 @@ class PruchodIdTest {
     @Test
     void turniketPustiJenSKolejniKartou() {
         assertFalse(PruchodId.TURNIKET.muzeProjit(false, List.of(PredmetId.ENERGETAK)));
+        assertFalse(PruchodId.TURNIKET.muzeProjit(true, List.of()));
         assertTrue(PruchodId.TURNIKET.muzeProjit(false, List.of(PredmetId.KOLEJNI_KARTA)));
+    }
+
+    @Test
+    void najdiTurniketMeziVratniciAVenkem() {
+        assertEquals(PruchodId.TURNIKET, PruchodId.najdi(LokalitaId.VRATNICE, LokalitaId.MIMOBUDOVU));
+        assertNull(PruchodId.najdi(LokalitaId.CHODBA, LokalitaId.MIMOBUDOVU));
     }
 
     @Test
