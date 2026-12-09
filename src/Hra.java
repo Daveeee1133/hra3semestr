@@ -49,7 +49,7 @@ public class Hra {
             case "prozkoumej" -> prozkoumej(argument);
             case "vezmi" -> vezmi(argument);
             case "poloz" -> poloz(argument);
-            case "pouzi" -> pouzij(argument);
+            case "pouzij" -> pouzij(argument);
             case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), inventar);
             case "dej" -> daruj(argument);
             case "vypij" -> vypij(argument);
