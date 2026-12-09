@@ -1,5 +1,6 @@
 Útěk z koleje
 Textová adventura v Javě (semestrální projekt, 3. semestr).
+
 Popis hry
 Probudil ses zamčený v pokoji 315 na koleji a za hodinu máš zkoušku. Musíš se dostat ven z budovy.
 Postup ke hře:
@@ -9,6 +10,7 @@ Postup ke hře:
 Lokality: pokoj 315, koupelna, chodba, pokoj 314, vrátnice, venku
 Postavy: Adam, Vrátná
 Předměty: klíč, energeťák, kolejní karta, absint, kousek pizzy, láhev vody, kytka a batoh
+
 Příkazy
 Příkaz	Popis
 `jdi <lokalita>`	přesun do sousední lokality (např. `jdi koupelna`, `jdi ven`)
@@ -27,6 +29,7 @@ Příkaz	Popis
 `pomoc`	vypíše seznam příkazů
 `konec`	ukončí hru
 Příkazy fungují s diakritikou i bez ní.
+
 Autoři
 •	Jakub Slánek
 •	Adam Souček
