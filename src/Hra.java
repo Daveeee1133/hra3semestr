@@ -58,17 +58,18 @@ public class Hra {
             case "vezmi" -> vezmi(argument);
             case "poloz" -> poloz(argument);
             case "pouzi", "pouzij" -> pouzij(argument);
-            case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), inventar);
+            case "hovor" -> postavy.hovor(lokalita, najdiPostavu(argument), dostupnyInventar());
             case "dej" -> daruj(argument);
             case "snez" -> snez(argument);
             case "vypij" -> vypij(argument);
             case "uloz" -> uloz(argument);
             case "nahraj" -> nahraj(argument);
-            case "inventar" -> inventar.isEmpty() ? "Nemáš u sebe nic." : nazvyPredmetu(inventar);
+            case "inventar", "batoh" -> vypisInventar();
             case "pomoc" -> """
                     jdi <lokalita>, prozkoumej [věc], vezmi <předmět>, poloz <předmět>
                     pouzi <předmět> <cíl>, hovor <postava>, dej <předmět> <postava>
-                    snez <předmět>, vypij <předmět>, inventar, uloz <název>, nahraj <název>, pomoc, konec""";
+                    snez <předmět>, vypij <předmět>, inventar (nebo batoh), uloz <název>, nahraj <název>, pomoc, konec
+                    Než začneš sbírat předměty, vezmi batoh.""";
             case "konec" -> {
                 ukoncena = true;
                 yield "Konec hry.";
@@ -122,13 +123,14 @@ public class Hra {
             return "Odsud se tam nedostaneš.";
         }
         PruchodId pruchod = PruchodId.najdi(lokalita, cil);
-        if (pruchod != null && !pruchod.muzeProjit(odemcenePruchody.contains(pruchod), inventar)) {
-            return pruchod.getTextPriNesplneni();
+        List<PredmetId> nesenePredmety = dostupnyInventar();
+        if (pruchod != null && !pruchod.muzeProjit(odemcenePruchody.contains(pruchod), nesenePredmety)) {
+            return pruchod.getTextPriNesplneni(nesenePredmety);
         }
         lokalita = cil;
         if (cil == LokalitaId.MIMOBUDOVU) {
             ukoncena = true;
-            return "Přiložíš kartu k turniketu a projdeš.\nJsi venku a zkoušku stihneš. VÝHRA!";
+            return "Projdeš otevřeným turniketem.\nJsi venku a zkoušku stihneš. VÝHRA!";
         }
         return popisLokality();
     }
@@ -139,27 +141,29 @@ public class Hra {
         }
         PruchodId pruchod = najdiObjektVLokalite(nazev);
         if (pruchod == PruchodId.TURNIKET) {
-            return "Turniket reaguje na kolejní kartu.";
+            return odemcenePruchody.contains(pruchod) ? "Turniket je otevřený."
+                    : "Turniket je zavřený. Zkus příkaz pouzi kolejni karta terminal.";
         }
         if (pruchod == PruchodId.DVERE) {
             return odemcenePruchody.contains(pruchod)
                     ? "Dveře na chodbu jsou odemčené." : "Dveře na chodbu jsou zamčené.";
         }
         PredmetId predmet = najdiPredmet(nazev);
-        if (predmet == null || (!inventar.contains(predmet) && umisteniPredmetu.get(predmet) != lokalita)) {
+        if (predmet == null || (!maUSebe(predmet) && umisteniPredmetu.get(predmet) != lokalita)) {
             return "Nic takového tu není.";
         }
         return switch (predmet) {
             case KLIC -> "Klíč od dveří pokoje 315.";
             case ENERGETAK -> "Plechovka energetického nápoje. Adam ji chce za kolejní kartu.";
-            case KOLEJNI_KARTA -> "Kolejní karta k turniketu na vrátnici.";
+            case KOLEJNI_KARTA -> "Kolejní karta k turniketu na vrátnici. " + predmet.getPouziti();
             case ABSINT -> "Lahev zeleného absintu. Silný, 70 %.";
             case PIZZA -> "V krabici zbyl poslední kousek pizzy. Můžeš ho sníst příkazem snez pizza.";
             case LAHEV -> lahevPlna ? "Láhev je plná vody. Můžeš ji vypít nebo s ní zalít kytku."
                     : "Láhev je prázdná.";
             case KYTKA -> kytkaZalita ? "Kytka je zalitá. Hlína v květináči je vlhká."
                     : "Kytka má suchou hlínu. Pokud máš vodu, zkus příkaz pouzi lahev kytka.";
-            case BATOH -> "Tvůj školní batoh s poznámkami ke zkoušce.";
+            case BATOH -> "Tvůj školní batoh na sebrané předměty. "
+                    + (inventar.isEmpty() ? "Batoh je prázdný." : "Uvnitř je " + nazvyPredmetu(inventar) + ".");
         };
     }
 
@@ -174,18 +178,45 @@ public class Hra {
         if (predmet == PredmetId.KYTKA) {
             return "To si nevezmeš.";
         }
+        if (predmet != PredmetId.BATOH && !neseBatoh()) {
+            return "Nejdřív si vezmi batoh.";
+        }
         umisteniPredmetu.remove(predmet);
-        inventar.add(predmet);
+        if (predmet != PredmetId.BATOH) {
+            inventar.add(predmet);
+        }
         return "Sebral jsi " + nazevPredmetuVeVete(predmet) + ".";
     }
 
     private String poloz(String nazev) {
         PredmetId predmet = najdiPredmet(nazev);
-        if (predmet == null || !inventar.remove(predmet)) {
+        if (predmet == null || !maUSebe(predmet)) {
             return "Nic takového u sebe nemáš.";
+        }
+        if (predmet != PredmetId.BATOH) {
+            inventar.remove(predmet);
         }
         umisteniPredmetu.put(predmet, lokalita);
         return "Položil jsi " + nazevPredmetuVeVete(predmet) + ".";
+    }
+
+    private boolean neseBatoh() {
+        return !umisteniPredmetu.containsKey(PredmetId.BATOH);
+    }
+
+    private boolean maUSebe(PredmetId predmet) {
+        return neseBatoh() && (predmet == PredmetId.BATOH || inventar.contains(predmet));
+    }
+
+    private List<PredmetId> dostupnyInventar() {
+        return neseBatoh() ? inventar : List.of();
+    }
+
+    private String vypisInventar() {
+        if (!neseBatoh()) {
+            return "Batoh u sebe nemáš.";
+        }
+        return inventar.isEmpty() ? "Nemáš u sebe nic." : nazvyPredmetu(inventar);
     }
 
     private String pouzij(String argument) {
@@ -194,17 +225,22 @@ public class Hra {
             return "Použití: pouzi <předmět> <cíl>";
         }
         PredmetId predmet = najdiPredmet(casti[0]);
-        if (predmet == null || !inventar.contains(predmet)) {
+        if (predmet == null || !maUSebe(predmet)) {
             return "Nic takového u sebe nemáš.";
         }
         if (predmet == PredmetId.LAHEV && najdiPredmet(casti[1]) == PredmetId.KYTKA) {
             return zalijKytku();
         }
         PruchodId pruchod = najdiObjektVLokalite(casti[1]);
-        if (pruchod == null || !pruchod.isZamceny() || pruchod.getPotrebnyPredmet() != predmet) {
+        if (pruchod == null || pruchod.getPotrebnyPredmet() != predmet) {
             return "To nejde.";
         }
-        if (!odemcenePruchody.add(pruchod)) {
+        boolean noveOtevreny = odemcenePruchody.add(pruchod);
+        if (pruchod == PruchodId.TURNIKET) {
+            return noveOtevreny ? "Přiložil jsi kartu k terminálu. Turniket se otevřel."
+                    : "Turniket už je otevřený.";
+        }
+        if (!noveOtevreny) {
             return "Dveře už jsou odemčené.";
         }
         return "Odemkl jsi dveře, můžeš jít na chodbu.";
@@ -212,7 +248,7 @@ public class Hra {
 
     private String snez(String nazev) {
         PredmetId predmet = najdiPredmet(nazev);
-        if (predmet == null || !inventar.contains(predmet)) {
+        if (predmet == null || !maUSebe(predmet)) {
             return "Nic takového u sebe nemáš.";
         }
         if (predmet != PredmetId.PIZZA) {
@@ -239,7 +275,7 @@ public class Hra {
 
     private String vypij(String nazev) {
         PredmetId predmet = najdiPredmet(nazev);
-        if (predmet == null || !inventar.contains(predmet)) {
+        if (predmet == null || !maUSebe(predmet)) {
             return "Nic takového u sebe nemáš.";
         }
         if (predmet == PredmetId.LAHEV) {
@@ -264,7 +300,11 @@ public class Hra {
         if (casti.length != 2) {
             return "Použití: daj <předmět> <postava>";
         }
-        return postavy.daruj(lokalita, najdiPostavu(casti[1]), najdiPredmet(casti[0]), inventar);
+        PredmetId predmet = najdiPredmet(casti[0]);
+        if (predmet == PredmetId.BATOH && neseBatoh()) {
+            return "Batoh si necháš, máš v něm inventář.";
+        }
+        return postavy.daruj(lokalita, najdiPostavu(casti[1]), predmet, dostupnyInventar());
     }
 
     private String uloz(String nazev) {
@@ -306,7 +346,8 @@ public class Hra {
                 "odemcene=" + odemcenePruchody.stream().map(Enum::name).collect(Collectors.joining(",")),
                 "adamDostalEnergetak=" + postavy.isAdamDostalEnergetak(),
                 "lahevPlna=" + lahevPlna,
-                "kytkaZalita=" + kytkaZalita);
+                "kytkaZalita=" + kytkaZalita,
+                "inventarVBatohu=true");
         Files.write(soubor, radky, StandardCharsets.UTF_8);
     }
 
@@ -326,7 +367,7 @@ public class Hra {
         LokalitaId novaLokalita = LokalitaId.valueOf(hodnoty.get("lokalita"));
         List<PredmetId> novyInventar = rozdelSeznam(hodnoty.get("inventar")).stream()
                 .map(PredmetId::valueOf)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
         Map<PredmetId, LokalitaId> noveUmisteni = new EnumMap<>(PredmetId.class);
         for (String dvojice : rozdelSeznam(hodnoty.get("umisteni"))) {
             String[] casti = dvojice.split(":", 2);
@@ -349,6 +390,11 @@ public class Hra {
                 }
             });
         }
+        if (!hodnoty.containsKey("inventarVBatohu") && !novyInventar.isEmpty()) {
+            // U starších her si hráč ponechá přístup k předmětům, které už nesl.
+            noveUmisteni.remove(PredmetId.BATOH);
+        }
+        novyInventar.remove(PredmetId.BATOH);
 
         lokalita = novaLokalita;
         inventar.clear();
