@@ -12,15 +12,18 @@ class HraTest {
     @BeforeEach
     void setUp() {
         hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
+        hra.zpracujPrikaz("vezmi batoh");
     }
 
     @Test
     void testPocatecniStavAPopisLokality() {
+        hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
         assertFalse(hra.isUkoncena());
 
         String popis = hra.popisLokality();
         assertTrue(popis.contains("POKOJ 315"));
         assertTrue(popis.contains("Předměty: energeťák"));
+        assertTrue(popis.contains("batoh"));
         assertTrue(popis.contains("Východy: koupelna, chodba"));
     }
 
@@ -109,10 +112,17 @@ class HraTest {
         String vratnice = hra.zpracujPrikaz("jdi vratnice");
         assertTrue(vratnice.contains("VRÁTNICE"));
         assertTrue(vratnice.contains("Postavy: Vrátná"));
-        assertEquals("Turniket reaguje na kolejní kartu.", hra.zpracujPrikaz("prozkoumej turniket"));
+        assertTrue(hra.zpracujPrikaz("prozkoumej turniket").contains("pouzi kolejni karta terminal"));
         assertEquals("To si nevezmeš.", hra.zpracujPrikaz("vezmi turniket"));
 
         // 6. Projít ven přes turniket -> VÝHRA
+        assertEquals("Turniket je zavřený. Použij kolejní kartu na terminálu.", hra.zpracujPrikaz("jdi ven"));
+        assertEquals("Přiložil jsi kartu k terminálu. Turniket se otevřel.",
+                hra.zpracujPrikaz("použi kolejní kartu terminál"));
+        assertEquals("Turniket je otevřený.", hra.zpracujPrikaz("prozkoumej terminal"));
+        assertEquals("Položil jsi batoh.", hra.zpracujPrikaz("poloz batoh"));
+        assertEquals("Bez kolejní karty tě turniket nepustí.", hra.zpracujPrikaz("jdi ven"));
+        assertEquals("Sebral jsi batoh.", hra.zpracujPrikaz("vezmi batoh"));
         String vyhra = hra.zpracujPrikaz("jdi ven");
         assertTrue(vyhra.contains("VÝHRA!"));
         assertTrue(hra.isUkoncena());
@@ -132,6 +142,7 @@ class HraTest {
         hra.zpracujPrikaz("jdi vratnice");
 
         assertEquals("Vrátná: „" + PostavaId.VRATNA.getZakladniReplika() + "“", hra.zpracujPrikaz("hovor vratnicka"));
+        assertEquals("Nic takového u sebe nemáš.", hra.zpracujPrikaz("pouzi kolejni karta terminal"));
         assertEquals("Bez kolejní karty tě turniket nepustí.", hra.zpracujPrikaz("jdi ven"));
         assertFalse(hra.isUkoncena());
     }
@@ -140,6 +151,7 @@ class HraTest {
     void testPostavaNeniVeHre() {
         // Hra spuštěná bez Adama
         Hra hraBezAdama = new Hra(List.of(PostavaId.VRATNA));
+        hraBezAdama.zpracujPrikaz("vezmi batoh");
         hraBezAdama.zpracujPrikaz("vezmi energetak");
         hraBezAdama.zpracujPrikaz("jdi koupelna");
         hraBezAdama.zpracujPrikaz("vezmi klic");
@@ -198,16 +210,28 @@ class HraTest {
     }
 
     @Test
-    void batohJdeSebratProzkoumatAPolozit() {
-        assertTrue(hra.popisLokality().contains("batoh"));
+    void bezBatohuNelzeSebratDalsiPredmet() {
+        hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
+        assertEquals("Batoh u sebe nemáš.", hra.zpracujPrikaz("inventar"));
+        assertEquals("Nejdřív si vezmi batoh.", hra.zpracujPrikaz("vezmi energetak"));
+        assertTrue(hra.popisLokality().contains("energeťák"));
         assertEquals("Sebral jsi batoh.", hra.zpracujPrikaz("vezmi batoh"));
-        assertEquals("batoh", hra.zpracujPrikaz("inventar"));
-        assertTrue(hra.zpracujPrikaz("prozkoumej batoh").contains("poznámkami ke zkoušce"));
+        assertEquals("Nemáš u sebe nic.", hra.zpracujPrikaz("batoh"));
+        assertEquals("Sebral jsi energeťák.", hra.zpracujPrikaz("vezmi energetak"));
+        assertEquals("energeťák", hra.zpracujPrikaz("batoh"));
+    }
 
-        jdiNaChodbu();
+    @Test
+    void polozenyBatohSiNechaObsah() {
+        hra.zpracujPrikaz("vezmi lahev");
         assertEquals("Položil jsi batoh.", hra.zpracujPrikaz("poloz batoh"));
         assertTrue(hra.popisLokality().contains("batoh"));
-        assertFalse(hra.zpracujPrikaz("inventar").contains("batoh"));
+        assertEquals("Batoh u sebe nemáš.", hra.zpracujPrikaz("batoh"));
+        assertEquals("Nic takového u sebe nemáš.", hra.zpracujPrikaz("vypij lahev"));
+        assertEquals("Nic takového u sebe nemáš.", hra.zpracujPrikaz("poloz lahev"));
+        assertTrue(hra.zpracujPrikaz("prozkoumej batoh").contains("Uvnitř je láhev."));
+        assertEquals("Sebral jsi batoh.", hra.zpracujPrikaz("vezmi batoh"));
+        assertEquals("láhev", hra.zpracujPrikaz("inventar"));
     }
 
     private String jdiNaChodbu() {

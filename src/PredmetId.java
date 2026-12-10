@@ -11,12 +11,12 @@ import java.util.stream.Collectors;
 public enum PredmetId {
     KLIC("klic", "Klíč", "Koupelna", "pouzij klic dvere v pokoji 315 odemkne dvere na chodbu", false, true),
     ENERGETAK("energetak", "Energeťák", "Pokoj 315", "dej energetak adam, Adam za něj dá kolejní kartu", true, true),
-    KOLEJNI_KARTA("kolejni karta", "Kolejní karta", "Od Adama", "Když ji hráč má v inventáři, turniket ho pustí ven", false, true),
+    KOLEJNI_KARTA("kolejni karta", "Kolejní karta", "Od Adama", "Otevře turniket příkazem pouzi kolejni karta terminal.", false, true),
     ABSINT("absint", "Absint", "Chodba", "vypij absint a ukonči hru druhým (špatným) koncem", false, false),
     PIZZA("pizza", "Kousek pizzy", "Pokoj 314", "snez pizza", true, false),
     LAHEV("lahev", "Láhev", "Pokoj 315", "vypij lahev nebo pouzi lahev kytka", false, false),
     KYTKA("kytka", "Kytka", "Chodba", "pouzi lahev kytka", false, false),
-    BATOH("batoh", "Batoh", "Pokoj 315", "vezmi batoh", false, false);
+    BATOH("batoh", "Batoh", "Pokoj 315", "vezmi batoh, abys mohl nosit předměty", false, true);
 
     private final String prikazovyNazev;
     private final String zobrazovanyNazev;
@@ -44,6 +44,7 @@ public enum PredmetId {
     public static PredmetId zTextu(String text) {
         String normalizovany = odstranDiakritiku(text.trim().toLowerCase());
         String cisty = switch (normalizovany) {
+            case "kolejni kartu" -> "kolejni karta";
             case "pizzu", "kus pizzy" -> "pizza";
             case "flaska", "flasku", "lahev vody", "flaska vody" -> "lahev";
             case "kytku", "kvetina", "rostlina" -> "kytka";
