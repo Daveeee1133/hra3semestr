@@ -11,7 +11,7 @@ public enum PruchodId {
     private final String zobrazovanyNazev;
     private final LokalitaId odkud;
     private final LokalitaId kam;
-    private final boolean zamceny;              // u dveří po odemčení není potřeba dál nosit klíč
+    private final boolean zamceny;
     private final PredmetId potrebnyPredmet;
     private final String textPriNesplneni;
 
