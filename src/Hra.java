@@ -32,6 +32,7 @@ public class Hra {
     private LokalitaId lokalita = LokalitaId.MISTNOST_315;
     private boolean lahevPlna = true;
     private boolean kytkaZalita;
+    private boolean snedlPizzu;
     private boolean ukoncena;
 
     public Hra(List<PostavaId> postavyVeHre, List<LokalitaId> lokalityVeHre,
@@ -257,6 +258,7 @@ public class Hra {
             return "Tohle se jíst nedá.";
         }
         inventar.remove(predmet);
+        snedlPizzu = true;
         return "Snědl jsi poslední kousek pizzy.";
     }
 
@@ -348,6 +350,7 @@ public class Hra {
                 "adamDostalEnergetak=" + postavy.isAdamDostalEnergetak(),
                 "lahevPlna=" + lahevPlna,
                 "kytkaZalita=" + kytkaZalita,
+                "snedlPizzu=" + snedlPizzu,
                 "inventarVBatohu=true");
         Files.write(soubor, radky, StandardCharsets.UTF_8);
     }
@@ -393,6 +396,9 @@ public class Hra {
             noveUmisteni.remove(PredmetId.BATOH);
         }
         novyInventar.remove(PredmetId.BATOH);
+        boolean novySnedlPizzu = hodnoty.containsKey("snedlPizzu")
+                ? Boolean.parseBoolean(hodnoty.get("snedlPizzu"))
+                : !novyInventar.contains(PredmetId.PIZZA) && !noveUmisteni.containsKey(PredmetId.PIZZA);
 
         lokalita = novaLokalita;
         inventar.clear();
@@ -404,6 +410,34 @@ public class Hra {
         postavy.obnovStav(adamDostalEnergetak);
         lahevPlna = novaLahevPlna;
         kytkaZalita = novaKytkaZalita;
+        snedlPizzu = novySnedlPizzu;
+    }
+
+    // odznaky se počítají ze stavu hry, zvlášť se neukládají
+    public List<OdznakId> getZiskaneOdznaky() {
+        List<OdznakId> odznaky = new ArrayList<>();
+        if (kytkaZalita) {
+            odznaky.add(OdznakId.EKOLOG);
+        }
+        if (lokalita == LokalitaId.MIMOBUDOVU && maUSebe(PredmetId.ABSINT)) {   // venku s absintem = nevypil ho
+            odznaky.add(OdznakId.ZELENA_VILA);
+        }
+        if (snedlPizzu) {
+            odznaky.add(OdznakId.OTESANEK);
+        }
+        return odznaky;
+    }
+
+    public String vyhodnoceni() {
+        List<OdznakId> odznaky = getZiskaneOdznaky();
+        StringJoiner vypis = new StringJoiner(System.lineSeparator());
+        vypis.add("VYHODNOCENÍ HRY");
+        vypis.add("Získané odznaky: " + odznaky.size() + "/" + OdznakId.values().length);
+        if (odznaky.isEmpty()) {
+            vypis.add("Tentokrát žádný. Zkus hru projít znovu a víc prozkoumávat.");
+        }
+        odznaky.forEach(o -> vypis.add("- " + o.getZobrazovanyNazev() + ": " + o.getPopis()));
+        return vypis.toString();
     }
 
     private static List<String> rozdelSeznam(String text) {

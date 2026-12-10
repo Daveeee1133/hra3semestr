@@ -36,7 +36,7 @@ class LokalitaIdTest {
     void ulozeneLokalitySeZnovuNactou(@TempDir Path slozka) throws IOException {
         Path soubor = slozka.resolve("lokality.txt");
         List<LokalitaId> lokality = List.of(LokalitaId.MISTNOST_315, LokalitaId.CHODBA);
-        LokalitaId.ulozDoSouboru(soubor, lokality);   // zapsat → načíst → porovnat
+        LokalitaId.ulozDoSouboru(soubor, lokality);
         assertEquals(lokality, LokalitaId.nactiZeSouboru(soubor));
     }
 
