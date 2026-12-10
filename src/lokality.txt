@@ -1,6 +1,7 @@
 mistnost 315
 koupelna
 chodba
+mistnost 314
 
 neexistujici mistnost
 vrátnice
