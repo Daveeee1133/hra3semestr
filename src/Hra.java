@@ -419,7 +419,7 @@ public class Hra {
         if (kytkaZalita) {
             odznaky.add(OdznakId.EKOLOG);
         }
-        if (lokalita == LokalitaId.MIMOBUDOVU && maUSebe(PredmetId.ABSINT)) {   // venku s absintem = nevypil ho
+        if (lokalita == LokalitaId.MIMOBUDOVU && maUSebe(PredmetId.ABSINT)) {
             odznaky.add(OdznakId.ZELENA_VILA);
         }
         if (snedlPizzu) {
