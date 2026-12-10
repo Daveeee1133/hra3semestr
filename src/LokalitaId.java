@@ -31,7 +31,6 @@ public enum LokalitaId {
     public String getZobrazovanyNazev() { return zobrazovanyNazev; }
     public String getPopis() { return popis; }
 
-    // sousedé jsou v metodě, protože enum se v konstruktoru nemůže odkazovat na konstanty, které jsou až pod ním
     public List<LokalitaId> getSousedi() {
         return switch (this) {
             case MISTNOST_315 -> List.of(KOUPELNA, CHODBA);
@@ -39,7 +38,7 @@ public enum LokalitaId {
             case CHODBA -> List.of(MISTNOST_315, MISTNOST_314, VRATNICE);
             case MISTNOST_314 -> List.of(CHODBA);
             case VRATNICE -> List.of(CHODBA, MIMOBUDOVU);
-            case MIMOBUDOVU -> List.of();   // cíl hry, odsud už se nikam nechodí
+            case MIMOBUDOVU -> List.of();
         };
     }
 
