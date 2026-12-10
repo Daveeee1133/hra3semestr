@@ -1,7 +1,11 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -9,15 +13,24 @@ class HraTest {
 
     private Hra hra;
 
+    private static Hra novaHra(List<PostavaId> postavy) {
+        try {
+            return new Hra(postavy, LokalitaId.nactiZeSouboru(Path.of("src/lokality.txt")),
+                    PredmetId.nactiUmisteniZeSouboru(Path.of("src/predmety.txt")));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     @BeforeEach
     void setUp() {
-        hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
+        hra = novaHra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
         hra.zpracujPrikaz("vezmi batoh");
     }
 
     @Test
     void testPocatecniStavAPopisLokality() {
-        hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
+        hra = novaHra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
         assertFalse(hra.isUkoncena());
 
         String popis = hra.popisLokality();
@@ -37,17 +50,14 @@ class HraTest {
 
     @Test
     void testZamceneDvereAOdemknutiKlicem() {
-        // Pokus o odchod na chodbu se zamčenými dveřmi
         assertEquals("Dveře jsou zamčené.", hra.zpracujPrikaz("jdi chodba"));
         assertEquals("Dveře na chodbu jsou zamčené.", hra.zpracujPrikaz("prozkoumej dvere"));
 
-        // Dojití do koupelny pro klíč
         assertTrue(hra.zpracujPrikaz("jdi koupelna").contains("KOUPELNA"));
         assertEquals("Nic takového tu není.", hra.zpracujPrikaz("vezmi dvere"));
         assertEquals("Sebral jsi klíč.", hra.zpracujPrikaz("vezmi klic"));
         assertEquals("klíč", hra.zpracujPrikaz("inventar"));
 
-        // Návrat do pokoje a odemčení dveří
         hra.zpracujPrikaz("jdi pokoj");
         assertEquals("Použití: pouzi <předmět> <cíl>", hra.zpracujPrikaz("pouzi klic"));
         assertEquals("To nejde.", hra.zpracujPrikaz("pouzi klic okno"));
@@ -55,7 +65,6 @@ class HraTest {
         assertEquals("Dveře už jsou odemčené.", hra.zpracujPrikaz("pouzi klic dvere"));
         assertEquals("Dveře na chodbu jsou odemčené.", hra.zpracujPrikaz("prozkoumej dvere"));
 
-        // Nyní už lze projít na chodbu
         assertTrue(hra.zpracujPrikaz("jdi chodba").contains("CHODBA"));
     }
 
@@ -65,7 +74,6 @@ class HraTest {
         assertEquals("To si nevezmeš.", hra.zpracujPrikaz("vezmi dvere"));
         assertEquals("Nic takového tu není.", hra.zpracujPrikaz("vezmi klic"));
 
-        // Sebrání a položení energeťáku
         assertEquals("Sebral jsi energeťák.", hra.zpracujPrikaz("vezmi energetak"));
         assertEquals("energeťák", hra.zpracujPrikaz("inventar"));
         assertEquals("Plechovka energetického nápoje. Adam ji chce za kolejní kartu.",
@@ -84,22 +92,18 @@ class HraTest {
 
     @Test
     void testKompletniPruchodHrouDoVyhry() {
-        // 1. Sebrat energeťák v pokoji 315
         assertEquals("Sebral jsi energeťák.", hra.zpracujPrikaz("vezmi energetak"));
 
-        // 2. Dojít do koupelny pro klíč a odemknout dveře
         hra.zpracujPrikaz("jdi koupelna");
         assertEquals("Sebral jsi klíč.", hra.zpracujPrikaz("vezmi klic"));
         hra.zpracujPrikaz("jdi pokoj");
         assertTrue(hra.zpracujPrikaz("pouzi klic dvere").startsWith("Odemkl jsi dveře"));
 
-        // 3. Jít na chodbu a do pokoje 314 za Adamem
         hra.zpracujPrikaz("jdi chodba");
         String pokoj314 = hra.zpracujPrikaz("jdi 314");
         assertTrue(pokoj314.contains("POKOJ 314"));
         assertTrue(pokoj314.contains("Postavy: Adam"));
 
-        // 4. Promluvit s Adamem a dát mu energeťák
         assertEquals("Adam: „" + PostavaId.ADAM.getZakladniReplika() + "“", hra.zpracujPrikaz("hovor adam"));
         assertEquals("Použití: daj <předmět> <postava>", hra.zpracujPrikaz("dej energetak"));
 
@@ -107,7 +111,6 @@ class HraTest {
         assertEquals("Adam si vzal energeťák. Dostal jsi kolejní kartu.", vysledekDarovani);
         assertEquals("klíč, kolejní karta", hra.zpracujPrikaz("inventar"));
 
-        // 5. Dojít na vrátnici
         hra.zpracujPrikaz("jdi chodba");
         String vratnice = hra.zpracujPrikaz("jdi vratnice");
         assertTrue(vratnice.contains("VRÁTNICE"));
@@ -115,7 +118,6 @@ class HraTest {
         assertTrue(hra.zpracujPrikaz("prozkoumej turniket").contains("pouzi kolejni karta terminal"));
         assertEquals("To si nevezmeš.", hra.zpracujPrikaz("vezmi turniket"));
 
-        // 6. Projít ven přes turniket -> VÝHRA
         assertEquals("Turniket je zavřený. Použij kolejní kartu na terminálu.", hra.zpracujPrikaz("jdi ven"));
         assertEquals("Přiložil jsi kartu k terminálu. Turniket se otevřel.",
                 hra.zpracujPrikaz("použi kolejní kartu terminál"));
@@ -127,13 +129,11 @@ class HraTest {
         assertTrue(vyhra.contains("VÝHRA!"));
         assertTrue(hra.isUkoncena());
 
-        // Po ukončení hry už příkazy nic nedělají
         assertEquals("", hra.zpracujPrikaz("inventar"));
     }
 
     @Test
     void testTurniketBezKolejniKarty() {
-        // Odemknutí a cesta rovnou na vrátnici bez karty
         hra.zpracujPrikaz("jdi koupelna");
         hra.zpracujPrikaz("vezmi klic");
         hra.zpracujPrikaz("jdi pokoj");
@@ -149,8 +149,7 @@ class HraTest {
 
     @Test
     void testPostavaNeniVeHre() {
-        // Hra spuštěná bez Adama
-        Hra hraBezAdama = new Hra(List.of(PostavaId.VRATNA));
+        Hra hraBezAdama = novaHra(List.of(PostavaId.VRATNA));
         hraBezAdama.zpracujPrikaz("vezmi batoh");
         hraBezAdama.zpracujPrikaz("vezmi energetak");
         hraBezAdama.zpracujPrikaz("jdi koupelna");
@@ -211,7 +210,7 @@ class HraTest {
 
     @Test
     void bezBatohuNelzeSebratDalsiPredmet() {
-        hra = new Hra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
+        hra = novaHra(List.of(PostavaId.ADAM, PostavaId.VRATNA));
         assertEquals("Batoh u sebe nemáš.", hra.zpracujPrikaz("inventar"));
         assertEquals("Nejdřív si vezmi batoh.", hra.zpracujPrikaz("vezmi energetak"));
         assertTrue(hra.popisLokality().contains("energeťák"));
@@ -242,5 +241,24 @@ class HraTest {
         String popis = hra.zpracujPrikaz("jdi chodba");
         assertTrue(popis.startsWith("CHODBA"));
         return popis;
+    }
+
+    @Test
+    void lokalitaKteraNeniVSouboruNejdeNavstivit() {
+        List<LokalitaId> bezKoupelny = List.of(LokalitaId.MISTNOST_315, LokalitaId.CHODBA);   // koupelna chybí
+        Hra hraBezKoupelny = new Hra(List.of(PostavaId.ADAM), bezKoupelny, Map.of());
+        assertEquals("Odsud se tam nedostaneš.", hraBezKoupelny.zpracujPrikaz("jdi koupelna"));
+        assertTrue(hraBezKoupelny.popisLokality().contains("Východy: chodba"));
+    }
+
+    @Test
+    void predmetLeziTamKdeJeVSouboru() {
+        Map<PredmetId, LokalitaId> umisteni = new EnumMap<>(PredmetId.class);
+        umisteni.put(PredmetId.BATOH, LokalitaId.MISTNOST_315);
+        umisteni.put(PredmetId.KLIC, LokalitaId.MISTNOST_315);   // klíč rovnou v pokoji, ne v koupelně
+        Hra upravenaHra = new Hra(List.of(PostavaId.ADAM), List.of(LokalitaId.values()), umisteni);
+        assertTrue(upravenaHra.popisLokality().contains("Předměty: klíč, batoh"));
+        upravenaHra.zpracujPrikaz("vezmi batoh");
+        assertEquals("Sebral jsi klíč.", upravenaHra.zpracujPrikaz("vezmi klic"));
     }
 }

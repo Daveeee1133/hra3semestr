@@ -1,7 +1,7 @@
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,7 +13,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class UlozeniHryTest {
 
     private static Hra novaHra() {
-        return new Hra(List.of(PostavaId.values()));
+        try {
+            return new Hra(List.of(PostavaId.values()), LokalitaId.nactiZeSouboru(Path.of("src/lokality.txt")),
+                    PredmetId.nactiUmisteniZeSouboru(Path.of("src/predmety.txt")));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Hra hraNaChodbeSKlicem() {

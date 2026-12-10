@@ -41,12 +41,10 @@ public enum PruchodId {
         return textPriNesplneni;
     }
 
-    // Odemčení dveří i otevření turniketu jsou součástí rozehraného stavu.
     public boolean muzeProjit(boolean odemceno, List<PredmetId> inventar) {
         return odemceno && (zamceny || inventar.contains(potrebnyPredmet));
     }
 
-    // průchod platí oběma směry
     public static PruchodId najdi(LokalitaId z, LokalitaId na) {
         return Arrays.stream(values())
                 .filter(p -> (p.odkud == z && p.kam == na) || (p.odkud == na && p.kam == z))
