@@ -4,7 +4,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -64,6 +66,22 @@ public enum PredmetId {
                 .map(PredmetId::zTextu)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+    }
+    public static Map<PredmetId, LokalitaId> nactiUmisteniZeSouboru(Path soubor) throws IOException {
+        Map<PredmetId, LokalitaId> umisteni = new EnumMap<>(PredmetId.class);
+        Files.readAllLines(soubor, StandardCharsets.UTF_8)
+                .stream()
+                .filter(radek -> !radek.isBlank())
+                .map(radek -> radek.split(";", 2))
+                .filter(casti -> casti.length == 2)
+                .forEach(casti -> {
+                    PredmetId predmet = zTextu(casti[0]);
+                    LokalitaId lokalita = LokalitaId.zTextu(casti[1]);
+                    if (predmet != null && lokalita != null) {
+                        umisteni.put(predmet, lokalita);
+                    }
+                });
+        return umisteni;
     }
 
     public static void ulozDoSouboru(Path soubor, List<PredmetId> predmety) throws IOException {
