@@ -47,6 +47,10 @@ public class Main {
                 hra.vypisTah(vstup.nextLine());
             }
         }
+        if (hra.isUkoncena()) {
+            System.out.println();
+            System.out.println(hra.vyhodnoceni());
+        }
     }
 
     private static class HraSCili extends Hra {
