@@ -16,7 +16,6 @@ class UlozeniHryTest {
         return new Hra(List.of(PostavaId.values()));
     }
 
-    // příklad ze zadání: hráč vezme klíč, odemkne dveře a uloží hru na chodbě
     private static Hra hraNaChodbeSKlicem() {
         Hra hra = novaHra();
         hra.zpracujPrikaz("vezmi batoh");
