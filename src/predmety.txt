@@ -1,0 +1,7 @@
+Klíč;koupelna
+Energeťák;mistnost 315
+Absint;chodba
+Kousek pizzy;mistnost 314
+Láhev;mistnost 315
+Kytka;chodba
+Batoh;mistnost 315
