@@ -23,6 +23,7 @@ public class Hra {
             PredmetId.BATOH, LokalitaId.MISTNOST_315);
 
     private final List<PostavaId> postavyVeHre;
+    private final List<LokalitaId> lokalityVeHre;
     private final Postavy postavy = new Postavy();
     private final List<PredmetId> inventar = new ArrayList<>();
     private final Map<PredmetId, LokalitaId> umisteniPredmetu = new EnumMap<>(PredmetId.class);
@@ -33,12 +34,11 @@ public class Hra {
     private boolean kytkaZalita;
     private boolean ukoncena;
 
-    public Hra(List<PostavaId> postavyVeHre) {
+    public Hra(List<PostavaId> postavyVeHre, List<LokalitaId> lokalityVeHre,
+               Map<PredmetId, LokalitaId> pocatecniUmisteni) {
         this.postavyVeHre = List.copyOf(postavyVeHre);
-        umisteniPredmetu.put(PredmetId.KLIC, LokalitaId.KOUPELNA);
-        umisteniPredmetu.put(PredmetId.ENERGETAK, LokalitaId.MISTNOST_315);
-        umisteniPredmetu.put(PredmetId.ABSINT, LokalitaId.CHODBA);
-        umisteniPredmetu.putAll(VYCHOZI_UMISTENI_DOPLNKU);
+        this.lokalityVeHre = List.copyOf(lokalityVeHre);
+        umisteniPredmetu.putAll(pocatecniUmisteni);
     }
 
     public boolean isUkoncena() { return ukoncena; }
@@ -95,7 +95,9 @@ public class Hra {
         if (!jmena.isEmpty()) {
             vypis.add("Postavy: " + jmena);
         }
-        List<LokalitaId> sousedi = lokalita.getSousedi();
+        List<LokalitaId> sousedi = lokalita.getSousedi().stream()
+                .filter(lokalityVeHre::contains)   // lokalita, která není v lokality.txt, se nevypíše
+                .toList();
         if (!sousedi.isEmpty()) {
             String vychody = sousedi.stream()
                     .map(p -> switch (p) {
@@ -119,7 +121,7 @@ public class Hra {
             case "ven", "venku" -> LokalitaId.MIMOBUDOVU;
             default -> LokalitaId.zTextu(nazev);
         };
-        if (cil == null || !lokalita.jeSousedem(cil)) {
+        if (cil == null || !lokalita.jeSousedem(cil) || !lokalityVeHre.contains(cil)) {
             return "Odsud se tam nedostaneš.";
         }
         PruchodId pruchod = PruchodId.najdi(lokalita, cil);
@@ -332,7 +334,6 @@ public class Hra {
         }
     }
 
-    // ukládá se jen to, co se během hraní mění; enumy se zapisují jejich jménem (např. MISTNOST_315)
     public void ulozDoSouboru(Path soubor) throws IOException {
         if (soubor.getParent() != null) {
             Files.createDirectories(soubor.getParent());
@@ -351,7 +352,6 @@ public class Hra {
         Files.write(soubor, radky, StandardCharsets.UTF_8);
     }
 
-    // nejdřív se celý soubor přečte do pomocných proměnných; hra se změní až když je všechno v pořádku
     public void nactiZeSouboru(Path soubor) throws IOException {
         Map<String, String> hodnoty = new HashMap<>();
         for (String radek : Files.readAllLines(soubor, StandardCharsets.UTF_8)) {
@@ -383,7 +383,6 @@ public class Hra {
         boolean novaLahevPlna = Boolean.parseBoolean(hodnoty.getOrDefault("lahevPlna", "true"));
         boolean novaKytkaZalita = Boolean.parseBoolean(hodnoty.getOrDefault("kytkaZalita", "false"));
         if (!hodnoty.containsKey("lahevPlna")) {
-            // Starší uložené hry ještě neobsahují čtyři nové předměty.
             VYCHOZI_UMISTENI_DOPLNKU.forEach((predmet, misto) -> {
                 if (!novyInventar.contains(predmet)) {
                     noveUmisteni.putIfAbsent(predmet, misto);
@@ -391,7 +390,6 @@ public class Hra {
             });
         }
         if (!hodnoty.containsKey("inventarVBatohu") && !novyInventar.isEmpty()) {
-            // U starších her si hráč ponechá přístup k předmětům, které už nesl.
             noveUmisteni.remove(PredmetId.BATOH);
         }
         novyInventar.remove(PredmetId.BATOH);

@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
@@ -12,14 +13,18 @@ public class Main {
 
     public static void main(String[] args) {
         List<PostavaId> postavy;
+        List<LokalitaId> lokality;
+        Map<PredmetId, LokalitaId> predmety;
         try {
             postavy = PostavaId.nactiZeSouboru(Path.of("src/postavy.txt"));
+            lokality = LokalitaId.nactiZeSouboru(Path.of("src/lokality.txt"));
+            predmety = PredmetId.nactiUmisteniZeSouboru(Path.of("src/predmety.txt"));
         } catch (IOException e) {
             System.out.println("Chyba se souborem: " + e.getMessage());
             return;
         }
 
-        HraSCili hra = new HraSCili(postavy);
+        HraSCili hra = new HraSCili(postavy, lokality, predmety);
         System.out.println("""
                 ÚTĚK Z KOLEJE
 
@@ -49,8 +54,8 @@ public class Main {
 
         private boolean bylNaChodbe;
 
-        HraSCili(List<PostavaId> postavy) {
-            super(postavy);
+        HraSCili(List<PostavaId> postavy, List<LokalitaId> lokality, Map<PredmetId, LokalitaId> predmety) {
+            super(postavy, lokality, predmety);
         }
 
         void vypisTah(String prikaz) {
