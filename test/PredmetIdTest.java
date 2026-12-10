@@ -43,6 +43,6 @@ class PredmetIdTest {
     void souborHryUmistiVsechnyPredmetyKromeKarty() throws IOException {
         Map<PredmetId, LokalitaId> umisteni = PredmetId.nactiUmisteniZeSouboru(Path.of("src/predmety.txt"));
         assertEquals(PredmetId.values().length - 1, umisteni.size());
-        assertFalse(umisteni.containsKey(PredmetId.KOLEJNI_KARTA));   // kartu dává Adam
+        assertFalse(umisteni.containsKey(PredmetId.KOLEJNI_KARTA));
     }
 }
