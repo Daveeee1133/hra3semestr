@@ -11,7 +11,7 @@ public enum PruchodId {
     private final String zobrazovanyNazev;
     private final LokalitaId odkud;
     private final LokalitaId kam;
-    private final boolean zamceny;              // true = odemyká se příkazem pouzi, false = stačí mít předmět u sebe
+    private final boolean zamceny;              // u dveří po odemčení není potřeba dál nosit klíč
     private final PredmetId potrebnyPredmet;
     private final String textPriNesplneni;
 
@@ -34,12 +34,16 @@ public enum PruchodId {
     public PredmetId getPotrebnyPredmet() { return potrebnyPredmet; }
     public String getTextPriNesplneni() { return textPriNesplneni; }
 
-    // odemceno = jestli už hráč dveře odemkl (to je stav hry, proto se předává zvenku)
-    public boolean muzeProjit(boolean odemceno, List<PredmetId> inventar) {
-        if (zamceny) {
-            return odemceno;
+    public String getTextPriNesplneni(List<PredmetId> inventar) {
+        if (!zamceny && inventar.contains(potrebnyPredmet)) {
+            return "Turniket je zavřený. Použij kolejní kartu na terminálu.";
         }
-        return inventar.contains(potrebnyPredmet);
+        return textPriNesplneni;
+    }
+
+    // Odemčení dveří i otevření turniketu jsou součástí rozehraného stavu.
+    public boolean muzeProjit(boolean odemceno, List<PredmetId> inventar) {
+        return odemceno && (zamceny || inventar.contains(potrebnyPredmet));
     }
 
     // průchod platí oběma směry
@@ -51,7 +55,8 @@ public enum PruchodId {
     }
 
     public static PruchodId zTextu(String text) {
-        String cisty = LokalitaId.odstranDiakritiku(text.trim().toLowerCase());
+        String normalizovany = LokalitaId.odstranDiakritiku(text.trim().toLowerCase());
+        String cisty = normalizovany.equals("terminal") ? TURNIKET.prikazovyNazev : normalizovany;
         return Arrays.stream(values())
                 .filter(p -> p.prikazovyNazev.equals(cisty)
                         || LokalitaId.odstranDiakritiku(p.zobrazovanyNazev.toLowerCase()).equals(cisty))

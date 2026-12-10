@@ -28,10 +28,11 @@ class PruchodIdTest {
     }
 
     @Test
-    void turniketPustiJenSKolejniKartou() {
+    void turniketPustiJenPoOtevreniASKolejniKartou() {
         assertFalse(PruchodId.TURNIKET.muzeProjit(false, List.of(PredmetId.ENERGETAK)));
         assertFalse(PruchodId.TURNIKET.muzeProjit(true, List.of()));
-        assertTrue(PruchodId.TURNIKET.muzeProjit(false, List.of(PredmetId.KOLEJNI_KARTA)));
+        assertFalse(PruchodId.TURNIKET.muzeProjit(false, List.of(PredmetId.KOLEJNI_KARTA)));
+        assertTrue(PruchodId.TURNIKET.muzeProjit(true, List.of(PredmetId.KOLEJNI_KARTA)));
     }
 
     @Test
@@ -43,6 +44,7 @@ class PruchodIdTest {
     @Test
     void zTextuNajdePruchodSDiakritikou() {
         assertEquals(PruchodId.DVERE, PruchodId.zTextu("Dveře"));
+        assertEquals(PruchodId.TURNIKET, PruchodId.zTextu("Terminál"));
         assertNull(PruchodId.zTextu("okno"));
     }
 }
