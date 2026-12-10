@@ -96,7 +96,7 @@ public class Hra {
             vypis.add("Postavy: " + jmena);
         }
         List<LokalitaId> sousedi = lokalita.getSousedi().stream()
-                .filter(lokalityVeHre::contains)   // lokalita, která není v lokality.txt, se nevypíše
+                .filter(lokalityVeHre::contains)
                 .toList();
         if (!sousedi.isEmpty()) {
             String vychody = sousedi.stream()
