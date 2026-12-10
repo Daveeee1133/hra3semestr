@@ -434,7 +434,7 @@ public class Hra {
         vypis.add("VYHODNOCENÍ HRY");
         vypis.add("Získané odznaky: " + odznaky.size() + "/" + OdznakId.values().length);
         if (odznaky.isEmpty()) {
-            vypis.add("Tentokrát žádný. Zkus hru projít znovu a víc prozkoumávat.");
+            vypis.add("Nic si nezískal, příště zkus znovu a lépe.");
         }
         odznaky.forEach(o -> vypis.add("- " + o.getZobrazovanyNazev() + ": " + o.getPopis()));
         return vypis.toString();
