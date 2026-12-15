@@ -302,7 +302,7 @@ public class Hra {
     private String daruj(String argument) {
         String[] casti = rozdelPredmetACil(argument);
         if (casti.length != 2) {
-            return "Použití: daj <předmět> <postava>";
+            return "Použití: dej <předmět> <postava>";
         }
         PredmetId predmet = najdiPredmet(casti[0]);
         if (predmet == PredmetId.BATOH && neseBatoh()) {
