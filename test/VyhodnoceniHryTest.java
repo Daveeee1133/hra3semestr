@@ -32,7 +32,6 @@ class VyhodnoceniHryTest {
         return hra;
     }
 
-    // z chodby přes Adama a turniket až ven
     private static void dohraj(Hra hra) {
         hra.zpracujPrikaz("jdi 314");
         hra.zpracujPrikaz("dej energetak adam");
