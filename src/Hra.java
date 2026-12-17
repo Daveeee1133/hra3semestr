@@ -413,7 +413,6 @@ public class Hra {
         snedlPizzu = novySnedlPizzu;
     }
 
-    // odznaky se počítají ze stavu hry, zvlášť se neukládají
     public List<OdznakId> getZiskaneOdznaky() {
         List<OdznakId> odznaky = new ArrayList<>();
         if (kytkaZalita) {
